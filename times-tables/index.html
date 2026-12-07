@@ -56,6 +56,24 @@ button:focus-visible{outline:3px solid #ff6fb5;outline-offset:3px}
 .stars{color:var(--gold);font-size:20px;letter-spacing:2px;line-height:1}
 .stars i{font-style:normal;color:light-dark(#d3dce4,#2f4269)}
 .best{font-size:14px;color:var(--mut)}
+/* power board */
+.power{background:var(--panel);border-radius:12px;padding:16px 18px;box-shadow:0 6px 0 var(--sh);margin:0 0 24px}
+.power h2{font-size:28px;margin-bottom:4px}
+.power>p{color:var(--mut);font-weight:700;font-size:15px;margin-bottom:10px}
+.prow{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 8px;border-radius:8px}
+.prow+.prow{border-top:2px solid light-dark(#e6eef5,#24375e)}
+.prow.me{background:light-dark(#fff6d6,#2a3352)}
+.prk{font:28px/1 "Lilita One",sans-serif;color:var(--mut);text-align:center}
+.prow:first-of-type .prk{color:var(--goldd)}
+.pnm{font-weight:800;font-size:19px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lvl{font:800 13px/1 Nunito,sans-serif;padding:5px 8px;border-radius:5px;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.pval{font:34px/1 "Lilita One",sans-serif;text-align:right;grid-row:span 2}
+.pval small{display:block;font:800 12px/1.2 Nunito,sans-serif;color:var(--mut)}
+.pbar{height:12px;border-radius:6px;background:light-dark(#e6eef5,#0e1a33);overflow:hidden;grid-column:2}
+.pbar i{display:block;height:100%;border-radius:6px}
+.pnext{grid-column:2;font-size:13px;font-weight:700;color:var(--mut)}
+.rpow{margin:14px auto 0;max-width:420px;border-radius:10px;padding:12px 14px;background:light-dark(#eef6ff,#20325a);font-weight:800}
+.rpow b{font:30px/1 "Lilita One",sans-serif;font-weight:400}
 /* learn */
 .bar-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .tip{background:var(--gold);color:#3a2a00;border-radius:8px;padding:12px 16px;font-weight:800;margin:12px 0 18px;box-shadow:0 5px 0 var(--goldd)}
@@ -121,6 +139,7 @@ ol.lb li.me{outline:3px solid var(--gold)}
   </div>
   <p class="lead">Pick a times table block. First learn it, then play its game before the timer runs out. Every table has its own game. Beat the best score!</p>
   <ol class="steps"><li><b>1</b> Learn the table</li><li><b>2</b> Play its game</li><li><b>3</b> Get 3 stars</li></ol>
+  <div class="power" id="power"></div>
   <div class="tables" id="tables"></div>
 </section>
 
@@ -216,6 +235,12 @@ const TIPS={
 /* ---------- saved data ---------- */
 let S={players:[],cur:'',scores:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('ttquest1')||'{}'))}catch(e){}
+/* Power = a player's own best score on every table, added up */
+if(!S.pbest){S.pbest={};for(const k in S.scores)for(const e of S.scores[k]){const pb=S.pbest[e.n]=S.pbest[e.n]||{};if(e.s>(pb[k]||0))pb[k]=e.s}}
+const LEVELS=[[0,'Wood','#a0703a'],[10,'Stone','#7d848c'],[30,'Iron','#9aa7b4'],[60,'Gold','#d9a400'],[100,'Diamond','#22b5c9'],[150,'Legend','#c2389b']];
+const power=n=>Object.values(S.pbest[n]||{}).reduce((a,b)=>a+b,0);
+const level=p=>{let i=0;while(i<LEVELS.length-1&&p>=LEVELS[i+1][0])i++;return i};
+const badge=i=>`<span class="lvl" style="background:${LEVELS[i][2]}">${LEVELS[i][1]}</span>`;
 const save=()=>{try{localStorage.setItem('ttquest1',JSON.stringify(S))}catch(e){}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const best=k=>(S.scores[k]||[])[0];
@@ -238,7 +263,12 @@ $('#pf').onsubmit=e=>{e.preventDefault();const n=$('#pn').value.trim().slice(0,1
 $('#pm').onclick=e=>{if(e.target.id==='pm'&&S.cur)$('#pm').hidden=true};
 
 /* ---------- home ---------- */
-function renderHome(){
+function renderPower(){
+  const ps=S.players.map(n=>({n,p:power(n)})).sort((a,b)=>b.p-a.p);
+  $('#power').innerHTML=`<h2>Power board</h2><p>Power is your best score on every table added up. Beat your own best on any table to grow your power and level up: Wood, Stone, Iron, Gold, Diamond, Legend.</p>`+
+   (ps.length?ps.map((e,i)=>{const L=level(e.p),nx=LEVELS[L+1],lo=LEVELS[L][0],pc=nx?Math.round((e.p-lo)/(nx[0]-lo)*100):100;
+    return `<div class="prow${e.n===S.cur?' me':''}"><span class="prk">${i+1}</span><span class="pnm">${esc(e.n)} ${badge(L)}</span><span class="pval">${e.p}<small>power</small></span><div class="pbar"><i style="width:${pc}%;background:${LEVELS[L][2]}"></i></div><span class="pnext">${nx?`${nx[0]-e.p} more to ${nx[1]}`:'Top level reached!'}</span></div>`}).join(''):'<p>No players yet.</p>')}
+function renderHome(){renderPower();
   renderWho();
   $('#tables').innerHTML=[...TABLES,'mix'].map(t=>{
     const b=best(t),st=b?stars(t,b.s):0,g=t==='mix'?'Mixed challenge':GAMES[MAP[t]].name,tm=t==='mix'?'':` · ${GAMES[MAP[t]].time}s`;
@@ -531,13 +561,16 @@ $('#quit').onclick=()=>{if(G.table==='mix')show('home');else openLearn(G.table)}
 
 /* ---------- results ---------- */
 function finish(){G.phase='done';stopMusic();SND.end();setBar(0);const k=G.table,list=S.scores[k]||[],prev=list[0];
-  const me={n:S.cur||'Player',s:G.score,d:Date.now()};list.push(me);list.sort((a,b)=>b.s-a.s||a.d-b.d);S.scores[k]=list.slice(0,5);save();
+  const me={n:S.cur||'Player',s:G.score,d:Date.now()};list.push(me);list.sort((a,b)=>b.s-a.s||a.d-b.d);S.scores[k]=list.slice(0,5);
+  const pb=S.pbest[me.n]=S.pbest[me.n]||{},p0=power(me.n),myPrev=pb[k]||0;if(G.score>myPrev)pb[k]=G.score;const p1=power(me.n),l0=level(p0),l1=level(p1);save();
   const rec=G.score>0&&(!prev||G.score>prev.s),st=stars(k,G.score),name=k==='mix'?'Mixed challenge':'×'+k+' '+G.def.name;
   setTimeout(()=>{
     $('#rh').textContent=st===3?'Amazing!':st===2?'Great job!':st===1?'Good try!':"Time's up!";
     $('#rs').textContent=G.score;$('#rsl').textContent=`correct answer${G.score===1?'':'s'} in ${name}`;
     $('#rstars').innerHTML=starTxt(st);
-    $('#rrec').innerHTML=rec?`<span class="rec">New best score, ${esc(me.n)}!</span>`:prev?`<p>Best to beat: <b>${prev.s}</b> by ${esc(prev.n)}</p>`:'';
+    const pw=`<div class="rpow">${esc(me.n)}'s power: <b>${p1}</b> ${badge(l1)}<br>${p1>p0?`+${p1-p0} power for beating your best ×${k==='mix'?'Mix':k} score (${myPrev})!`:`Score more than ${myPrev} here to gain power.`}${l1>l0?`<br>Level up! You are now ${LEVELS[l1][1]}!`:''}</div>`;
+    if(l1>l0)setTimeout(SND.treasure,500);
+    $('#rrec').innerHTML=pw+(rec?`<span class="rec">New best score, ${esc(me.n)}!</span>`:prev?`<p>Best to beat: <b>${prev.s}</b> by ${esc(prev.n)}</p>`:'');
     const seen=new Set(),ms=G.missed.filter(q=>{const key=q.a+'x'+q.b;if(seen.has(key))return 0;seen.add(key);return 1}).slice(0,8);
     $('#rmiss').innerHTML=ms.length?`<p style="margin-top:14px;font-weight:800">Practise these:</p><div class="chips">${ms.map(q=>`<span>${q.a} × ${q.b} = ${q.ans}</span>`).join('')}</div>`:(G.score?'<p style="margin-top:10px;font-weight:800">No mistakes. Brilliant!</p>':'');
     $('#rlt').textContent='Top scores · '+(k==='mix'?'Mixed':'×'+k);
