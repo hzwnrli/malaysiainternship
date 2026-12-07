@@ -37,22 +37,22 @@ Prices and numbers in the games are simplified for play and are not real prices.
 A times tables game for children, covering 2× to 12×, in a blocky world.
 
 - Pick a player name (several children can share one device; scores are saved per name in the browser).
-- Every table card on the home page plays a looping sneak peek of its game.
+- Every table card on the home page plays a looping sneak peek of its game and lists the table's 12 answers (×7: 7, 14, 21 … 84). Every game lasts 70 seconds.
 - Pick a table. First the **Learn** page: all 12 facts, a memory tip, a block picture of each fact (7 × 8 = 7 rows of 8 blocks), "Hide answers" to test yourself, and "Read it to me".
 - Then play that table's game against the clock. Each table has its own game:
 
 | Table | Game | Time | How to play |
 |---|---|---|---|
-| 2, 8 | Block Jump | 40s | Jump and bump the block with the right answer |
-| 3, 9 | Gem Mine | 20s | Tap the stone with the right answer |
-| 4, 11 | Jelly Defence | 30s | Tap the jelly cube with the right answer before it reaches your house |
-| 5, 10 | Tower Climb | 30s | Tap the answers in order (5, 10, 15...) to build a tower |
-| 6, 12 | Lava Bridge | 30s | Pick the right block to build a bridge over lava |
-| 7 | Sky Catch | 40s | Move the cart to catch the falling right answer |
-| 2–12 | Mixed challenge | varies | A random game with all tables mixed |
+| 2, 8 | Block Jump | 70s | Jump and bump the block with the right answer |
+| 3, 9 | Gem Mine | 70s | Tap the stone with the right answer |
+| 4, 11 | Jelly Defence | 70s | Tap the jelly cube with the right answer before it reaches your house |
+| 5, 10 | Tower Climb | 70s | Tap the answers in order (5, 10, 15...) to build a tower |
+| 6, 12 | Lava Bridge | 70s | Pick the right block to build a bridge over lava |
+| 7 | Sky Catch | 70s | Move the cart to catch the falling right answer |
+| 2–12 | Mixed challenge | 70s | A random game with all tables mixed |
 
 - Wrong answers show the correct fact, come back again later in the round, and are listed under "Practise these" at the end.
-- Music and sound: every game has its own background tune (it speeds up in the last 10 seconds) and its own sound effects: coin bumps in Block Jump, pickaxe clinks in Gem Mine, splats and boings in Jelly Defence, a rising scale as the tower grows, wood thunks and lava sizzles on the bridge, and a bell when the cart catches. A calm tune plays on the menus. Music and sounds can be turned off separately.
+- Music and sound: every game has its own background tune (it speeds up in the last 10 seconds) and its own sound effects: coin bumps in Block Jump, pickaxe clinks in Gem Mine, splats and boings in Jelly Defence, a rising scale as the tower grows, wood thunks and lava sizzles on the bridge, and a bell when the cart catches. Each correct answer plays a different sound from that game's own set, pitched a little higher as the streak grows, with a cheer at 3, 5, 8, 10, 15 and 20 in a row. A calm tune plays on the menus. Music and sounds can be turned off separately.
 - Screen size: during a game the play area fills the whole screen (iPad Pro 11", tablets and phones, upright or sideways). A Full screen button hides the browser bars where the browser allows it.
 - Top 5 scores with names for every table, and 1 to 3 stars.
-- **Power board** on the home page: each player's power is their own best score on every table added up, so beating your own best on any table raises it. Levels: Wood (0), Stone (10), Iron (30), Gold (60), Diamond (100), Legend (150). The results screen shows the power gained and any level-up.
+- **Power board** on the home page: each player's power is their own best score on every table added up, so beating your own best on any table raises it. Levels: Wood (0), Stone (20), Iron (60), Gold (120), Diamond (180), Legend (250). The results screen shows the power gained and any level-up.

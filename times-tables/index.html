@@ -41,6 +41,10 @@ button:focus-visible{outline:3px solid #ff6fb5;outline-offset:3px}
 .steps li{background:var(--panel);border-radius:8px;padding:6px 12px;font-weight:800;font-size:15px;box-shadow:0 4px 0 var(--sh)}
 .steps b{color:var(--grassd)}
 .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+@media(min-width:700px){.tables{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}}
+.mults{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:4px 2px 6px}
+.mults i{font:13px/1 "Lilita One",sans-serif;font-style:normal;background:light-dark(#fff3c4,#3a3413);color:light-dark(#5a3c00,#ffe08a);border-radius:4px;padding:4px 5px}
+.mults.all i{background:light-dark(#e3f1ff,#1d3157);color:light-dark(#10324a,#cfe0ff)}
 .tcard{font:inherit;color:var(--ink);background:var(--panel);border:0;border-radius:10px;padding:0 6px 12px;text-align:center;cursor:pointer;box-shadow:0 6px 0 var(--sh);overflow:hidden;display:flex;flex-direction:column;gap:2px;transition:transform .12s}
 .tcard:hover{transform:translateY(-3px)}
 .face{position:relative;display:block;margin:0 -6px 8px;aspect-ratio:16/10;background:#58b4ff;overflow:hidden}
@@ -49,7 +53,7 @@ button:focus-visible{outline:3px solid #ff6fb5;outline-offset:3px}
 .mix .face b{background:#ffc928;color:#5a3c00;box-shadow:0 3px 0 #b98400;text-shadow:none}
 .face em{position:absolute;right:5px;bottom:5px;font:800 11px/1 Nunito,sans-serif;font-style:normal;color:#fff;background:rgba(10,20,40,.6);padding:4px 7px;border-radius:5px}
 .peek{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px;background:var(--panel);border-radius:10px;padding:14px;box-shadow:0 6px 0 var(--sh)}
-.peek .pvbox{position:relative;width:min(100%,300px);aspect-ratio:16/10;border-radius:8px;overflow:hidden;flex:none}
+.peek .pvbox{position:relative;width:min(100%,420px);aspect-ratio:16/10;border-radius:8px;overflow:hidden;flex:none}
 .peek canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .peek .ptxt{flex:1 1 220px}
 .peek h3{margin-bottom:6px}
@@ -146,7 +150,7 @@ ol.lb li.me{outline:3px solid var(--gold)}
     <h1>Times Table Quest</h1>
     <div class="who"><button class="btn plain fsBtn">Full screen</button><button class="btn plain musBtn">Music on</button>Player: <button class="btn plain" id="whoBtn"></button></div>
   </div>
-  <p class="lead">Pick a times table block. First learn it, then play its game before the timer runs out. Every table has its own game. Beat the best score!</p>
+  <p class="lead">Pick a times table block. First learn it, then play its game before the timer runs out. Every table has its own game and every game lasts 70 seconds. Beat the best score!</p>
   <ol class="steps"><li><b>1</b> Learn the table</li><li><b>2</b> Play its game</li><li><b>3</b> Get 3 stars</li></ol>
   <div class="power" id="power"></div>
   <div class="tables" id="tables"></div>
@@ -219,12 +223,12 @@ ol.lb li.me{outline:3px solid var(--gold)}
 const $=q=>document.querySelector(q);
 const TABLES=[2,3,4,5,6,7,8,9,10,11,12];
 const GAMES={
-  jump:{name:'Block Jump',time:40,target:12,how:'Tap the screen or press Space to jump. Bump the block with the right answer from underneath!'},
-  mine:{name:'Gem Mine',time:20,target:10,how:'Tap the stone with the right answer to mine it. Quick! A wrong tap gets your pickaxe stuck for a moment.'},
-  slime:{name:'Jelly Defence',time:30,target:10,how:'Jelly cubes are hopping to your house! Tap the jelly with the right answer before it gets there. Keys 1, 2, 3 work too.'},
-  tower:{name:'Tower Climb',time:30,target:12,how:'Count up the table to build a tower: tap the answers in order, 1 times, 2 times, 3 times... Finish all 12 for a bonus!'},
-  bridge:{name:'Lava Bridge',time:30,target:10,how:'Tap the block with the right answer to build a bridge across the lava. Reach the treasure chest for a bonus! Keys 1, 2, 3 work too.'},
-  catch:{name:'Sky Catch',time:40,target:10,how:'Move your cart to catch the falling block with the right answer. Drag, tap where to go, or use the arrow keys.'}
+  jump:{name:'Block Jump',time:70,target:20,how:'Tap the screen or press Space to jump. Bump the block with the right answer from underneath!'},
+  mine:{name:'Gem Mine',time:70,target:30,how:'Tap the stone with the right answer to mine it. Quick! A wrong tap gets your pickaxe stuck for a moment.'},
+  slime:{name:'Jelly Defence',time:70,target:22,how:'Jelly cubes are hopping to your house! Tap the jelly with the right answer before it gets there. Keys 1, 2, 3 work too.'},
+  tower:{name:'Tower Climb',time:70,target:26,how:'Count up the table to build a tower: tap the answers in order, 1 times, 2 times, 3 times... Finish all 12 for a bonus!'},
+  bridge:{name:'Lava Bridge',time:70,target:22,how:'Tap the block with the right answer to build a bridge across the lava. Reach the treasure chest for a bonus! Keys 1, 2, 3 work too.'},
+  catch:{name:'Sky Catch',time:70,target:18,how:'Move your cart to catch the falling block with the right answer. Drag, tap where to go, or use the arrow keys.'}
 };
 const MAP={2:'jump',3:'mine',4:'slime',5:'tower',6:'bridge',7:'catch',8:'jump',9:'mine',10:'tower',11:'slime',12:'bridge'};
 const TIPS={
@@ -246,14 +250,14 @@ let S={players:[],cur:'',scores:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('ttquest1')||'{}'))}catch(e){}
 /* Power = a player's own best score on every table, added up */
 if(!S.pbest){S.pbest={};for(const k in S.scores)for(const e of S.scores[k]){const pb=S.pbest[e.n]=S.pbest[e.n]||{};if(e.s>(pb[k]||0))pb[k]=e.s}}
-const LEVELS=[[0,'Wood','#a0703a'],[10,'Stone','#7d848c'],[30,'Iron','#9aa7b4'],[60,'Gold','#d9a400'],[100,'Diamond','#22b5c9'],[150,'Legend','#c2389b']];
+const LEVELS=[[0,'Wood','#a0703a'],[20,'Stone','#7d848c'],[60,'Iron','#9aa7b4'],[120,'Gold','#d9a400'],[180,'Diamond','#22b5c9'],[250,'Legend','#c2389b']];
 const power=n=>Object.values(S.pbest[n]||{}).reduce((a,b)=>a+b,0);
 const level=p=>{let i=0;while(i<LEVELS.length-1&&p>=LEVELS[i+1][0])i++;return i};
 const badge=i=>`<span class="lvl" style="background:${LEVELS[i][2]}">${LEVELS[i][1]}</span>`;
 const save=()=>{try{localStorage.setItem('ttquest1',JSON.stringify(S))}catch(e){}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const best=k=>(S.scores[k]||[])[0];
-const target=k=>k==='mix'?10:GAMES[MAP[k]].target;
+const target=k=>k==='mix'?20:GAMES[MAP[k]].target;
 const stars=(k,sc)=>sc>=target(k)?3:sc>=Math.ceil(target(k)*.6)?2:sc>=Math.ceil(target(k)*.3)?1:0;
 const starTxt=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
 const rnd=n=>Math.floor(Math.random()*n);
@@ -281,7 +285,7 @@ function renderHome(){renderPower();
   renderWho();
   $('#tables').innerHTML=[...TABLES,'mix'].map(t=>{
     const b=best(t),st=b?stars(t,b.s):0,g=t==='mix'?'Mixed challenge':GAMES[MAP[t]].name,tm=t==='mix'?'':` · ${GAMES[MAP[t]].time}s`;
-    return `<button class="tcard${t==='mix'?' mix':''}" data-t="${t}"><span class="face"><canvas class="pv" data-m="${t==='mix'?'mix':MAP[t]}" data-a="${t==='mix'?0:t}"></canvas><b>${t==='mix'?'2–12':'×'+t}</b><em>Sneak peek</em></span><span class="gname">${g}${tm}</span><span class="stars">${starTxt(st)}</span><span class="best">${b?'Best '+b.s+' · '+esc(b.n):'No score yet'}</span></button>`}).join('');
+    return `<button class="tcard${t==='mix'?' mix':''}" data-t="${t}"><span class="face"><canvas class="pv" data-m="${t==='mix'?'mix':MAP[t]}" data-a="${t==='mix'?0:t}"></canvas><b>${t==='mix'?'2–12':'×'+t}</b><em>Sneak peek</em></span><span class="gname">${g}${tm}</span><span class="mults${t==='mix'?' all':''}">${t==='mix'?'<i>All tables 2 to 12</i>':Array.from({length:12},(_,i)=>`<i>${t*(i+1)}</i>`).join('')}</span><span class="stars">${starTxt(st)}</span><span class="best">${b?'Best '+b.s+' · '+esc(b.n):'No score yet'}</span></button>`}).join('');
 }
 $('#tables').onclick=e=>{const c=e.target.closest('[data-t]');if(!c)return;const t=c.dataset.t==='mix'?'mix':+c.dataset.t;if(!S.cur){openPlayers();return}if(t==='mix')startGame('mix');else openLearn(t)};
 
@@ -316,7 +320,8 @@ function osc(f,d,type,v,slide,t0,dest){const o=AC.createOscillator(),g=AC.create
   g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(dest);o.start(t0);o.stop(t0+d+.03)}
 function noise(d,v,ft,fr,t0,dest,fe){const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=NB;f.type=ft;f.frequency.setValueAtTime(fr,t0);if(fe)f.frequency.exponentialRampToValueAtTime(fe,t0+d);
   g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);b.connect(f).connect(g).connect(dest);b.start(t0);b.stop(t0+d+.02)}
-function tone(f,d,type='square',v=.07,slide=0,delay=0){if(muted)return;try{ac();osc(f,d,type,v,slide,AC.currentTime+delay,SG)}catch(e){}}
+let PK=1;
+function tone(f,d,type='square',v=.07,slide=0,delay=0){if(muted)return;f*=PK;if(slide)slide*=PK;try{ac();osc(f,d,type,v,slide,AC.currentTime+delay,SG)}catch(e){}}
 function hiss(d,v,ft,fr,delay=0,fe=0){if(muted)return;try{ac();noise(d,v,ft,fr,AC.currentTime+delay,SG,fe)}catch(e){}}
 const mf=n=>440*2**((n-69)/12);
 const SND={good:()=>{tone(660,.1);tone(990,.16,'square',.07,0,.08)},bad:()=>tone(170,.28,'sawtooth',.06,90),jump:()=>tone(320,.14,'square',.04,640),tick:()=>tone(900,.05,'sine',.06),
@@ -333,8 +338,25 @@ const SND={good:()=>{tone(660,.1);tone(990,.16,'square',.07,0,.08)},bad:()=>tone
   catchIt:()=>{tone(200,.08,'square',.06,120);tone(1568,.3,'sine',.08,0,.05);tone(2093,.3,'sine',.06,0,.12)},
   whoosh:()=>hiss(.45,.3,'bandpass',400,0,2500),
   treasure:()=>[1047,1319,1568,2093,1568,2093].forEach((f,i)=>tone(f,.13,'square',.05,0,i*.07))};
+/* a different sound for every correct answer: each game cycles through its own set, pitched higher as the streak grows */
+const T=(f,d,ty,v,sl,dl)=>tone(f,d,ty,v,sl,dl);
+const GOOD={
+  jump:[SND.coin,()=>[523,659,784,1047].forEach((f,i)=>T(f,.09,'square',.05,0,i*.05)),()=>T(400,.25,'sine',.12,1300),()=>{T(1319,.3,'triangle',.08);T(1760,.35,'triangle',.06,0,.06)},
+        ()=>[659,784,1319,1047,1175,1568].forEach((f,i)=>T(f,.08,'square',.045,0,i*.06))],
+  mine:[SND.clink,()=>{hiss(.15,.2,'highpass',5000);[2093,2637,3136].forEach((f,i)=>T(f,.18,'sine',.07,0,i*.05))},()=>{SND.clink();T(1600,.15,'triangle',.08,800,.12)},
+        ()=>{T(1760,.4,'triangle',.08);T(2349,.4,'sine',.05,0,.03)},()=>{T(160,.15,'triangle',.14,80);T(1568,.3,'sine',.07,0,.1)}],
+  slime:[SND.splat,()=>{T(600,.12,'sine',.12,1500);hiss(.06,.2,'bandpass',2000)},()=>{T(220,.1,'sine',.12,520);T(520,.12,'sine',.1,900,.09)},
+        ()=>[0,1,2,3].forEach(i=>T(500+Math.random()*600,.07,'sine',.09,0,i*.06)),()=>{T(300,.25,'sine',.13,80);T(900,.12,'triangle',.06,0,.12)}],
+  tower:[SND.step],
+  bridge:[()=>{T(659,.1);T(988,.16,'square',.06,0,.08)},()=>{T(1047,.25,'triangle',.08);T(1568,.25,'triangle',.06,0,.08)},()=>{T(300,.06,'square',.07);T(450,.1,'square',.07,0,.07)},
+        ()=>[392,523,659].forEach((f,i)=>T(f,.12,'square',.05,0,i*.07)),()=>{T(784,.1,'sine',.1);T(1175,.25,'sine',.08,0,.09)}],
+  catch:[SND.catchIt,()=>{T(1319,.2,'sine',.09);T(1319,.25,'sine',.08,0,.15)},()=>[1047,1319,1568].forEach((f,i)=>T(f,.35,'sine',.06,0,i*.04)),
+        ()=>{hiss(.2,.2,'bandpass',600,0,3000);T(1760,.3,'sine',.07,0,.12)},()=>{T(1047,.12,'sine',.1);T(1319,.12,'sine',.1,0,.09);T(1568,.2,'sine',.1,0,.18)}]};
+const CHEER=()=>[784,988,1175,1568].forEach((f,i)=>T(f,.14,'square',.045,0,.2+i*.08));
+function goodSfx(){const pool=GOOD[G.mode]||[SND.good];PK=1+Math.min(G.streak-1,8)*.04;try{if(G.mode==='tower')SND.step(G.score);else pool[(G.score-1)%pool.length]()}finally{PK=1}
+  if([3,5,8,10,15,20].includes(G.streak))CHEER()}
 const FX={jump:{good:'coin',bad:'bump'},mine:{good:'clink',bad:'crack'},slime:{good:'splat',bad:'boing'},tower:{good:'step'},catch:{good:'catchIt',bad:'crack',miss:'whoosh'}};
-function sfx(k){const n=(FX[G.mode]||{})[k]||(k==='miss'?'bad':k);(SND[n]||SND.good)(G.score)}
+function sfx(k){if(k==='good'){goodSfx();return}const n=(FX[G.mode]||{})[k]||(k==='miss'?'bad':k);(SND[n]||SND.good)(G.score)}
 
 /* ---------- background music: a different tune for every game ---------- */
 const _=null;
@@ -448,7 +470,7 @@ MODES.jump=()=>{let hy=0,vy=0,on=true,bl=[],off=0,sp=170,set=0;
   return{init(){},start(){ask();spawn(W*.62)},
     update(dt,play){const z=Z(),g=gnd(),X=hx(),hw=30*s;
       if(!on){vy+=2300*s*dt;hy+=vy*dt;if(hy>=0){hy=0;vy=0;on=true}}
-      if(!play)return;sp=170+(G.def.time-G.left)*2;off+=sp*s*dt;
+      if(!play)return;sp=170+Math.min(90,(G.def.time-G.left)*1.6);off+=sp*s*dt;
       const top=g+hy-46*s,by=g-86*s-z;
       for(const b of bl){b.x-=sp*s*dt;b.b=Math.max(0,b.b-dt*5);
         if(b.st==='live'&&vy<0&&top<=by+z&&top>=by+z-30*s&&b.x<X+hw/2&&b.x+z>X-hw/2){vy=80*s;b.b=1;
@@ -540,7 +562,7 @@ MODES.catch=()=>{let cxp=.5,tx=.5,fs=[],L=0,R=0,set=0;const Z=()=>Math.min(50*s,
   function spawn(){set++;const ln=shuffle([0,1,2,3,4]);shuffle([G.q.ans,...wrongs(G.q,2)]).forEach((v,i)=>fs.push({v,ok:v===G.q.ans,x:(ln[i]+.5)/5,y:-Z()-i*60*s-Math.random()*30*s,set,st:'live'}))}
   return{init(){},start(){ask();spawn()},
     update(dt,play){tx=Math.max(.08,Math.min(.92,tx+(R-L)*dt*1.1));cxp+=Math.sign(tx-cxp)*Math.min(Math.abs(tx-cxp),dt*1.8);
-      if(!play)return;const z=Z(),gy=H-30*s,cw=96*s,ct=gy-34*s,vy=(70+(G.def.time-G.left)*2.4)*s;
+      if(!play)return;const z=Z(),gy=H-30*s,cw=96*s,ct=gy-34*s,vy=(70+Math.min(110,(G.def.time-G.left)*1.8))*s;
       for(const f of fs){if(f.st!=='live')continue;f.y+=vy*dt;const fx=f.x*W;
         if(f.y+z>=ct&&f.y+z<=ct+34*s&&Math.abs(fx-cxp*W)<cw/2+z*.2){
           if(f.ok){good(fx,ct);fs.forEach(o=>{if(o.set===f.set&&o.st==='live'){o.st='gone';burst(o.x*W,o.y+z/2,'#c9ced4',6)}});f.st='gone';ask();spawn()}
@@ -638,7 +660,7 @@ function drawPv(c,t){const r=c.getBoundingClientRect();if(!r.width)return;const 
   try{PV[m](t,a)}catch(e){}
   [cx,W,H,s,CLK]=sv}
 const still=matchMedia('(prefers-reduced-motion: reduce)');let pvRaf=0;
-function pvLoop(now){const t=still.matches?2:now/1000;for(const c of document.querySelectorAll('canvas.pv'))if(!c.closest('section').hidden)drawPv(c,t);pvRaf=requestAnimationFrame(pvLoop)}
+function pvLoop(now){const t=now/1000;for(const c of document.querySelectorAll('canvas.pv'))if(!c.closest('section').hidden)drawPv(c,t);pvRaf=requestAnimationFrame(pvLoop)}
 pvRaf=requestAnimationFrame(pvLoop);
 
 /* ---------- full screen ---------- */
