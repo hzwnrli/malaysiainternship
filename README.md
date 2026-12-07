@@ -32,3 +32,23 @@ A turn-based strategy game: a 30-day campaign with truck capacity, upgrades, eve
 | 🏭 Manufacturing | F14, C50 (Dealer Wars also uses Bulk LPG) |
 
 Prices and numbers in the games are simplified for play and are not real prices.
+
+## ✖️ Times Table Quest (`times-tables/index.html`)
+A times tables game for children, covering 2× to 12×, in a blocky world.
+
+- Pick a player name (several children can share one device; scores are saved per name in the browser).
+- Pick a table. First the **Learn** page: all 12 facts, a memory tip, a block picture of each fact (7 × 8 = 7 rows of 8 blocks), "Hide answers" to test yourself, and "Read it to me".
+- Then play that table's game against the clock. Each table has its own game:
+
+| Table | Game | Time | How to play |
+|---|---|---|---|
+| 2, 8 | Block Jump | 40s | Jump and bump the block with the right answer |
+| 3, 9 | Gem Mine | 20s | Tap the stone with the right answer |
+| 4, 11 | Jelly Defence | 30s | Tap the jelly cube with the right answer before it reaches your house |
+| 5, 10 | Tower Climb | 30s | Tap the answers in order (5, 10, 15...) to build a tower |
+| 6, 12 | Lava Bridge | 30s | Pick the right block to build a bridge over lava |
+| 7 | Sky Catch | 40s | Move the cart to catch the falling right answer |
+| 2–12 | Mixed challenge | varies | A random game with all tables mixed |
+
+- Wrong answers show the correct fact, come back again later in the round, and are listed under "Practise these" at the end.
+- Top 5 scores with names for every table, and 1 to 3 stars.
