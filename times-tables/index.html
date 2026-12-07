@@ -304,16 +304,20 @@ $('#hear').onclick=()=>{try{const sy=speechSynthesis;if(sy.speaking){sy.cancel()
 $('#playBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}startGame(cur)};
 
 /* ---------- sound ---------- */
-let AC=null,MG=null,NB=null,muted=!!S.sfxOff,mus=null;
-function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.5;MG.connect(AC.destination);
+let AC=null,MG=null,SG=null,NB=null,muted=!!S.sfxOff,mus=null;
+function ac(){if(!AC){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}  /* iPhone/iPad: play even in Silent mode (Safari 17+) */
+  AC=new(window.AudioContext||window.webkitAudioContext)();
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.connect(AC.destination);
+  MG=AC.createGain();MG.gain.value=1.5;MG.connect(comp);SG=AC.createGain();SG.gain.value=2.4;SG.connect(comp);
   const n=AC.sampleRate;NB=AC.createBuffer(1,n,n);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
-  if(AC.state==='suspended')AC.resume();return AC}
+  if(AC.state!=='running'){try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}return AC}
 function osc(f,d,type,v,slide,t0,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
   g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(dest);o.start(t0);o.stop(t0+d+.03)}
 function noise(d,v,ft,fr,t0,dest,fe){const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=NB;f.type=ft;f.frequency.setValueAtTime(fr,t0);if(fe)f.frequency.exponentialRampToValueAtTime(fe,t0+d);
   g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);b.connect(f).connect(g).connect(dest);b.start(t0);b.stop(t0+d+.02)}
-function tone(f,d,type='square',v=.07,slide=0,delay=0){if(muted)return;try{ac();osc(f,d,type,v,slide,AC.currentTime+delay,AC.destination)}catch(e){}}
-function hiss(d,v,ft,fr,delay=0,fe=0){if(muted)return;try{ac();noise(d,v,ft,fr,AC.currentTime+delay,AC.destination,fe)}catch(e){}}
+function tone(f,d,type='square',v=.07,slide=0,delay=0){if(muted)return;try{ac();osc(f,d,type,v,slide,AC.currentTime+delay,SG)}catch(e){}}
+function hiss(d,v,ft,fr,delay=0,fe=0){if(muted)return;try{ac();noise(d,v,ft,fr,AC.currentTime+delay,SG,fe)}catch(e){}}
 const mf=n=>440*2**((n-69)/12);
 const SND={good:()=>{tone(660,.1);tone(990,.16,'square',.07,0,.08)},bad:()=>tone(170,.28,'sawtooth',.06,90),jump:()=>tone(320,.14,'square',.04,640),tick:()=>tone(900,.05,'sine',.06),
   end:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.2,'square',.06,0,i*.12)),pop:()=>tone(240,.12,'triangle',.08,90),
@@ -369,7 +373,19 @@ function syncAudioBtns(){for(const b of document.querySelectorAll('.musBtn'))b.t
 $('#mute').onclick=()=>{muted=!muted;S.sfxOff=muted;save();syncAudioBtns()};
 document.addEventListener('click',e=>{if(!e.target.closest('.musBtn'))return;S.musicOff=!S.musicOff;save();syncAudioBtns();
   if(S.musicOff)stopMusic();else if(!$('#game').hidden){if(G.phase==='play'||G.phase==='count')music(G.mode)}else{try{ac()}catch(e){}menuMusic()}});
-addEventListener('pointerdown',()=>{if(AC)return;try{ac()}catch(e){return}if($('#game').hidden)menuMusic()},{capture:true});
+/* Unlock sound on a real tap. Safari only allows audio to start from a finished tap (touchend/click), not touch-down. */
+function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+let unlocked=false,keepAlive=null;
+function unlock(){try{ac()}catch(e){return}
+  if(!unlocked){unlocked=true;
+    try{const b=AC.createBufferSource();b.buffer=AC.createBuffer(1,1,22050);b.connect(AC.destination);b.start(0)}catch(e){}
+    /* older iPhones/iPads: a looping silent <audio> makes the page count as media, so Silent mode does not mute the game */
+    try{keepAlive=new Audio(silentWav());keepAlive.loop=true;keepAlive.setAttribute('playsinline','');const r=keepAlive.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  if($('#game').hidden)menuMusic()}
+for(const ev of ['touchend','pointerup','click','keydown'])addEventListener(ev,unlock,{capture:true});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;try{if(document.hidden){AC.suspend();keepAlive&&keepAlive.pause()}else{AC.resume();keepAlive&&keepAlive.play().catch(()=>{})}}catch(e){}});
 syncAudioBtns();
 
 /* ---------- questions ---------- */
@@ -547,7 +563,7 @@ function startGame(t){
   G.game=MODES[mode]();show('game');fit();
   $('#over').innerHTML=`<div class="card"><h3>${def.name}</h3><p><b>${t==='mix'?'All tables from 2 to 12, mixed up!':'The '+t+' times table'} · ${def.time} seconds</b></p><p>${def.how}</p><button class="btn gold huge" id="go">Start!</button></div>`;
   $('#over').hidden=false;$('#qbox').textContent='Ready?';$('#sc').textContent='0';hint('');setBar(1);
-  $('#go').onclick=()=>{$('#over').hidden=true;G.phase='count';G.cd=3;SND.tick();music(G.mode)};setTimeout(()=>$('#go')&&$('#go').focus(),50);
+  $('#go').onclick=()=>{$('#over').hidden=true;G.phase='count';G.cd=3;unlock();SND.tick();music(G.mode);setTimeout(()=>{if(AC&&AC.state!=='running'&&!muted)hint('No sound? Turn off Silent mode, turn the volume up, then tap the screen.',1)},1500)};setTimeout(()=>$('#go')&&$('#go').focus(),50);
   cancelAnimationFrame(raf);lt=performance.now();raf=requestAnimationFrame(loop)}
 function stopLoop(){cancelAnimationFrame(raf);raf=0;if(G)G.phase='done'}
 function loop(now){const dt=Math.min(.033,(now-lt)/1000);lt=now;step(dt);render();if(raf)raf=requestAnimationFrame(loop)}
