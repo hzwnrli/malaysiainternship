@@ -53,5 +53,6 @@ A times tables game for children, covering 2× to 12×, in a blocky world.
 
 - Wrong answers show the correct fact, come back again later in the round, and are listed under "Practise these" at the end.
 - Music and sound: every game has its own background tune (it speeds up in the last 10 seconds) and its own sound effects: coin bumps in Block Jump, pickaxe clinks in Gem Mine, splats and boings in Jelly Defence, a rising scale as the tower grows, wood thunks and lava sizzles on the bridge, and a bell when the cart catches. A calm tune plays on the menus. Music and sounds can be turned off separately.
+- Screen size: during a game the play area fills the whole screen (iPad Pro 11", tablets and phones, upright or sideways). A Full screen button hides the browser bars where the browser allows it.
 - Top 5 scores with names for every table, and 1 to 3 stars.
 - **Power board** on the home page: each player's power is their own best score on every table added up, so beating your own best on any table raises it. Levels: Wood (0), Stone (10), Iron (30), Gold (60), Diamond (100), Legend (150). The results screen shows the power gained and any level-up.

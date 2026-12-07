@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Times Table Quest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,14 +19,14 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wrap{flex:1;width:100%}
 h1,h2,h3,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(36px,7vw,52px);color:#fff;text-shadow:0 4px 0 #2f7f1b,0 6px 0 rgba(0,0,0,.25)}
 h2{font-size:clamp(30px,5vw,40px)}
 h3{font-size:24px}
 p{margin:0}
-.wrap{max-width:920px;margin:0 auto;padding:18px max(4vw,14px) 48px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 48px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ground{height:34px;background:linear-gradient(#5cb83a 0 10px,#4a9a2c 10px 13px,transparent 13px),repeating-linear-gradient(90deg,#8b5a2b 0 17px,#7a4e24 17px 34px)}
 .btn{font:800 17px/1.1 Nunito,sans-serif;min-height:48px;padding:12px 18px;border:0;border-radius:8px;background:var(--grass);color:#fff;box-shadow:0 5px 0 var(--grassd);cursor:pointer;transition:transform .08s}
@@ -56,6 +58,13 @@ button:focus-visible{outline:3px solid #ff6fb5;outline-offset:3px}
 .stars{color:var(--gold);font-size:20px;letter-spacing:2px;line-height:1}
 .stars i{font-style:normal;color:light-dark(#d3dce4,#2f4269)}
 .best{font-size:14px;color:var(--mut)}
+/* in a game: fill the whole screen (iPad, tablets, phones) */
+body.ingame .wrap{max-width:none;height:100vh;height:100dvh;padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column}
+body.ingame #game{flex:1;display:flex;flex-direction:column;min-height:0}
+body.ingame .stage{flex:1;height:auto;min-height:240px}
+body.ingame .ground{display:none}
+body.ingame .hint{margin:8px 0 0;min-height:1.6em}
+@media(min-width:700px){body.ingame #qbox{font-size:clamp(44px,6vw,72px)}body.ingame .stat b{font-size:40px}.hint{font-size:22px}}
 /* power board */
 .power{background:var(--panel);border-radius:12px;padding:16px 18px;box-shadow:0 6px 0 var(--sh);margin:0 0 24px}
 .power h2{font-size:28px;margin-bottom:4px}
@@ -135,7 +144,7 @@ ol.lb li.me{outline:3px solid var(--gold)}
 <section id="home">
   <div class="top">
     <h1>Times Table Quest</h1>
-    <div class="who"><button class="btn plain musBtn">Music on</button>Player: <button class="btn plain" id="whoBtn"></button></div>
+    <div class="who"><button class="btn plain fsBtn">Full screen</button><button class="btn plain musBtn">Music on</button>Player: <button class="btn plain" id="whoBtn"></button></div>
   </div>
   <p class="lead">Pick a times table block. First learn it, then play its game before the timer runs out. Every table has its own game. Beat the best score!</p>
   <ol class="steps"><li><b>1</b> Learn the table</li><li><b>2</b> Play its game</li><li><b>3</b> Get 3 stars</li></ol>
@@ -171,7 +180,7 @@ ol.lb li.me{outline:3px solid var(--gold)}
     <div id="qbox" class="big">Ready?</div>
     <div class="stat"><span>Score</span><b id="sc">0</b></div>
   </div>
-  <div class="timer"><div class="tbar" id="tbar"><i id="tb"></i></div><span id="tt">0s</span><button class="btn plain musBtn" style="min-height:40px;padding:8px 12px">Music on</button><button class="btn plain" id="mute" style="min-height:40px;padding:8px 12px">Sounds on</button></div>
+  <div class="timer"><div class="tbar" id="tbar"><i id="tb"></i></div><span id="tt">0s</span><button class="btn plain musBtn" style="min-height:40px;padding:8px 12px">Music on</button><button class="btn plain" id="mute" style="min-height:40px;padding:8px 12px">Sounds on</button><button class="btn plain fsBtn" style="min-height:40px;padding:8px 12px">Full screen</button></div>
   <div class="stage"><canvas id="cv"></canvas><div class="over" id="over"></div></div>
   <p class="hint" id="hint"></p>
 </section>
@@ -251,7 +260,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 
-function show(id){for(const s of ['home','learn','game','result'])$('#'+s).hidden=s!==id;scrollTo(0,0);if(id!=='game'){stopLoop();menuMusic()}else stopMusic();if(id==='home')renderHome()}
+function show(id){document.body.classList.toggle('ingame',id==='game');for(const s of ['home','learn','game','result'])$('#'+s).hidden=s!==id;scrollTo(0,0);if(id!=='game'){stopLoop();menuMusic()}else stopMusic();if(id==='home')renderHome()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
 
 /* ---------- players ---------- */
@@ -615,6 +624,12 @@ function drawPv(c,t){const r=c.getBoundingClientRect();if(!r.width)return;const 
 const still=matchMedia('(prefers-reduced-motion: reduce)');let pvRaf=0;
 function pvLoop(now){const t=still.matches?2:now/1000;for(const c of document.querySelectorAll('canvas.pv'))if(!c.closest('section').hidden)drawPv(c,t);pvRaf=requestAnimationFrame(pvLoop)}
 pvRaf=requestAnimationFrame(pvLoop);
+
+/* ---------- full screen ---------- */
+const de=document.documentElement,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),canFs=!!(de.requestFullscreen||de.webkitRequestFullscreen);
+function syncFs(){for(const b of document.querySelectorAll('.fsBtn')){b.hidden=!canFs;b.textContent=fsOn()?'Exit full screen':'Full screen'}}
+document.addEventListener('click',e=>{if(!e.target.closest('.fsBtn'))return;try{const r=fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{})}catch(err){}});
+document.addEventListener('fullscreenchange',syncFs);document.addEventListener('webkitfullscreenchange',syncFs);syncFs();
 
 renderHome();if(!S.cur)openPlayers();
 }
