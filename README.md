@@ -37,6 +37,7 @@ Prices and numbers in the games are simplified for play and are not real prices.
 A times tables game for children, covering 2× to 12×, in a blocky world.
 
 - Pick a player name (several children can share one device; scores are saved per name in the browser).
+- Every table card on the home page plays a looping sneak peek of its game.
 - Pick a table. First the **Learn** page: all 12 facts, a memory tip, a block picture of each fact (7 × 8 = 7 rows of 8 blocks), "Hide answers" to test yourself, and "Read it to me".
 - Then play that table's game against the clock. Each table has its own game:
 
