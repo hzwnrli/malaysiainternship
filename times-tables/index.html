@@ -77,8 +77,8 @@ button:focus-visible{outline:3px solid #ff6fb5;outline-offset:3px}
 .stat{background:var(--panel);border-radius:8px;padding:6px 14px;text-align:center;box-shadow:0 4px 0 var(--sh)}
 .stat span{display:block;font-size:13px;font-weight:800;color:var(--mut)}
 .stat b{font:30px/1 "Lilita One",sans-serif}
-.timer{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:800}
-.tbar{flex:1;height:16px;border-radius:8px;background:var(--panel);overflow:hidden}
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px;font-weight:800}
+.tbar{flex:1 1 140px;height:16px;border-radius:8px;background:var(--panel);overflow:hidden}
 .tbar i{display:block;height:100%;width:100%;background:var(--grass);border-radius:8px}
 .tbar.low i{background:var(--red)}
 .stage{position:relative;height:clamp(330px,62vh,540px);border-radius:10px;overflow:hidden;box-shadow:0 6px 0 var(--sh)}
@@ -117,7 +117,7 @@ ol.lb li.me{outline:3px solid var(--gold)}
 <section id="home">
   <div class="top">
     <h1>Times Table Quest</h1>
-    <div class="who">Player: <button class="btn plain" id="whoBtn"></button></div>
+    <div class="who"><button class="btn plain musBtn">Music on</button>Player: <button class="btn plain" id="whoBtn"></button></div>
   </div>
   <p class="lead">Pick a times table block. First learn it, then play its game before the timer runs out. Every table has its own game. Beat the best score!</p>
   <ol class="steps"><li><b>1</b> Learn the table</li><li><b>2</b> Play its game</li><li><b>3</b> Get 3 stars</li></ol>
@@ -152,7 +152,7 @@ ol.lb li.me{outline:3px solid var(--gold)}
     <div id="qbox" class="big">Ready?</div>
     <div class="stat"><span>Score</span><b id="sc">0</b></div>
   </div>
-  <div class="timer"><div class="tbar" id="tbar"><i id="tb"></i></div><span id="tt">0s</span><button class="btn plain" id="mute" style="min-height:40px;padding:8px 12px">Sound on</button></div>
+  <div class="timer"><div class="tbar" id="tbar"><i id="tb"></i></div><span id="tt">0s</span><button class="btn plain musBtn" style="min-height:40px;padding:8px 12px">Music on</button><button class="btn plain" id="mute" style="min-height:40px;padding:8px 12px">Sounds on</button></div>
   <div class="stage"><canvas id="cv"></canvas><div class="over" id="over"></div></div>
   <p class="hint" id="hint"></p>
 </section>
@@ -226,7 +226,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 
-function show(id){for(const s of ['home','learn','game','result'])$('#'+s).hidden=s!==id;scrollTo(0,0);if(id!=='game')stopLoop();if(id==='home')renderHome()}
+function show(id){for(const s of ['home','learn','game','result'])$('#'+s).hidden=s!==id;scrollTo(0,0);if(id!=='game'){stopLoop();menuMusic()}else stopMusic();if(id==='home')renderHome()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
 
 /* ---------- players ---------- */
@@ -265,11 +265,73 @@ $('#hear').onclick=()=>{try{const sy=speechSynthesis;if(sy.speaking){sy.cancel()
 $('#playBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}startGame(cur)};
 
 /* ---------- sound ---------- */
-let AC=null,muted=false;
-function tone(f,d,type='square',v=.07,slide=0,delay=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+let AC=null,MG=null,NB=null,muted=!!S.sfxOff,mus=null;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.5;MG.connect(AC.destination);
+  const n=AC.sampleRate;NB=AC.createBuffer(1,n,n);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
+  if(AC.state==='suspended')AC.resume();return AC}
+function osc(f,d,type,v,slide,t0,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
+  g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(dest);o.start(t0);o.stop(t0+d+.03)}
+function noise(d,v,ft,fr,t0,dest,fe){const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=NB;f.type=ft;f.frequency.setValueAtTime(fr,t0);if(fe)f.frequency.exponentialRampToValueAtTime(fe,t0+d);
+  g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);b.connect(f).connect(g).connect(dest);b.start(t0);b.stop(t0+d+.02)}
+function tone(f,d,type='square',v=.07,slide=0,delay=0){if(muted)return;try{ac();osc(f,d,type,v,slide,AC.currentTime+delay,AC.destination)}catch(e){}}
+function hiss(d,v,ft,fr,delay=0,fe=0){if(muted)return;try{ac();noise(d,v,ft,fr,AC.currentTime+delay,AC.destination,fe)}catch(e){}}
+const mf=n=>440*2**((n-69)/12);
 const SND={good:()=>{tone(660,.1);tone(990,.16,'square',.07,0,.08)},bad:()=>tone(170,.28,'sawtooth',.06,90),jump:()=>tone(320,.14,'square',.04,640),tick:()=>tone(900,.05,'sine',.06),
-  end:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.2,'square',.06,0,i*.12)),pop:()=>tone(240,.12,'triangle',.08,90)};
-$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'Sound off':'Sound on'};
+  end:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.2,'square',.06,0,i*.12)),pop:()=>tone(240,.12,'triangle',.08,90),
+  coin:()=>{tone(988,.08,'square',.06);tone(1319,.28,'square',.06,0,.07)},
+  bump:()=>{tone(140,.12,'square',.07,80);hiss(.08,.15,'lowpass',500)},
+  clink:()=>{hiss(.12,.25,'highpass',3000);tone(1400,.18,'triangle',.09,700);tone(2100,.14,'sine',.05,0,.06)},
+  crack:()=>{hiss(.25,.3,'lowpass',900,0,200);tone(110,.22,'square',.05,60)},
+  splat:()=>{hiss(.2,.35,'lowpass',1400,0,150);tone(420,.18,'sine',.12,90)},
+  boing:()=>{tone(180,.12,'sine',.12,440);tone(440,.2,'sine',.09,150,.1)},
+  step:n=>{const sc=[0,2,4,5,7,9,11,12,14,16,17,19,21][Math.max(0,n-1)%13];tone(mf(60+sc),.14,'square',.06);tone(mf(72+sc),.14,'triangle',.05,0,.05)},
+  thunk:()=>{tone(150,.16,'triangle',.16,80);hiss(.06,.2,'bandpass',600)},
+  sizzle:()=>{hiss(.7,.22,'highpass',2500,0,6000);tone(90,.3,'sawtooth',.04,50)},
+  catchIt:()=>{tone(200,.08,'square',.06,120);tone(1568,.3,'sine',.08,0,.05);tone(2093,.3,'sine',.06,0,.12)},
+  whoosh:()=>hiss(.45,.3,'bandpass',400,0,2500),
+  treasure:()=>[1047,1319,1568,2093,1568,2093].forEach((f,i)=>tone(f,.13,'square',.05,0,i*.07))};
+const FX={jump:{good:'coin',bad:'bump'},mine:{good:'clink',bad:'crack'},slime:{good:'splat',bad:'boing'},tower:{good:'step'},catch:{good:'catchIt',bad:'crack',miss:'whoosh'}};
+function sfx(k){const n=(FX[G.mode]||{})[k]||(k==='miss'?'bad':k);(SND[n]||SND.good)(G.score)}
+
+/* ---------- background music: a different tune for every game ---------- */
+const _=null;
+const SONGS={
+  menu:{bpm:92,lead:'triangle',bass:'sine',lv:.05,bv:.07,dr:0,
+    m:[72,_,76,_,79,_,76,_,74,_,72,_,69,_,_,_,72,_,76,_,79,_,81,_,79,_,76,_,74,_,_,_],
+    b:[48,_,_,_,55,_,_,_,45,_,_,_,52,_,_,_,53,_,_,_,48,_,_,_,43,_,_,_,47,_,_,_]},
+  jump:{bpm:152,lead:'square',bass:'triangle',lv:.035,bv:.08,dr:2,
+    m:[72,_,76,79,76,_,72,74,76,_,77,79,81,79,77,76,74,_,77,81,79,_,74,76,72,74,76,74,72,_,67,_],
+    b:[48,_,55,_,48,_,55,_,53,_,60,_,53,_,60,_,55,_,62,_,55,_,62,_,48,_,55,_,48,55,48,_]},
+  mine:{bpm:118,lead:'triangle',bass:'triangle',lv:.06,bv:.08,dr:1,
+    m:[69,_,72,_,76,_,74,72,71,_,74,_,72,_,69,_,69,_,72,76,79,_,77,76,74,72,71,72,69,_,_,_],
+    b:[45,_,52,_,45,_,52,_,41,_,48,_,41,_,48,_,43,_,50,_,43,_,50,_,40,_,47,_,40,_,44,_]},
+  slime:{bpm:138,lead:'square',bass:'triangle',lv:.03,bv:.09,dr:2,
+    m:[65,_,69,_,72,71,72,_,74,_,72,_,69,_,65,_,67,_,70,_,74,73,74,_,72,_,69,_,67,65,_,_],
+    b:[41,_,48,_,41,_,48,_,46,_,53,_,46,_,53,_,48,_,55,_,48,_,55,_,41,_,48,_,41,48,_,_]},
+  tower:{bpm:126,lead:'square',bass:'triangle',lv:.03,bv:.09,dr:1,
+    m:[67,71,74,79,74,71,67,71,69,72,76,81,76,72,69,72,71,74,78,83,78,74,71,74,72,76,79,84,79,76,74,71],
+    b:[43,_,_,_,43,_,_,_,45,_,_,_,45,_,_,_,47,_,_,_,47,_,_,_,48,_,_,_,50,_,_,_]},
+  bridge:{bpm:160,lead:'square',bass:'triangle',lv:.032,bv:.08,dr:2,
+    m:[62,_,65,69,_,67,65,64,62,_,65,69,72,_,70,69,67,_,70,74,_,72,70,69,67,69,70,69,67,65,64,_],
+    b:[38,38,38,38,38,38,38,38,46,46,46,46,48,48,48,48,43,43,43,43,43,43,43,43,45,45,45,45,45,45,44,45]},
+  catch:{bpm:126,lead:'triangle',bass:'sine',lv:.06,bv:.08,dr:1,
+    m:[75,_,77,_,79,82,_,79,77,_,75,_,72,_,_,_,75,_,77,79,82,_,84,_,82,79,77,75,77,_,_,_],
+    b:[51,_,58,_,51,_,58,_,56,_,63,_,56,_,63,_,58,_,65,_,58,_,65,_,51,_,58,_,51,_,_,_]}};
+function music(name){stopMusic();if(S.musicOff||!SONGS[name])return;try{ac()}catch(e){return}
+  const g=AC.createGain();g.connect(MG);mus={song:SONGS[name],name,step:0,next:AC.currentTime+.08,speed:1,g};mus.timer=setInterval(sched,25)}
+function stopMusic(){if(!mus)return;clearInterval(mus.timer);const g=mus.g;try{g.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>g.disconnect(),500)}catch(e){}mus=null}
+function sched(){const m=mus;if(!m)return;const so=m.song;if(m.next<AC.currentTime-.1)m.next=AC.currentTime+.05;
+  while(m.next<AC.currentTime+.15){const i=m.step%so.m.length,t0=m.next,dur=60/so.bpm/2/m.speed,n=so.m[i],b=so.b[i%so.b.length];
+    try{if(n!=null)osc(mf(n),dur*1.6,so.lead,so.lv,0,t0,m.g);if(b!=null)osc(mf(b),dur*1.7,so.bass,so.bv,0,t0,m.g);
+      if(so.dr){if(i%4===0)osc(150,.12,'sine',.14,45,t0,m.g);if(so.dr>1&&i%8===4)noise(.1,.09,'bandpass',1800,t0,m.g);if(i%2===1)noise(.03,.04,'highpass',7000,t0,m.g)}}catch(e){}
+    m.step++;m.next+=dur}}
+function menuMusic(){if(AC&&(!mus||mus.name!=='menu'))music('menu')}
+function syncAudioBtns(){for(const b of document.querySelectorAll('.musBtn'))b.textContent=S.musicOff?'Music off':'Music on';$('#mute').textContent=muted?'Sounds off':'Sounds on'}
+$('#mute').onclick=()=>{muted=!muted;S.sfxOff=muted;save();syncAudioBtns()};
+document.addEventListener('click',e=>{if(!e.target.closest('.musBtn'))return;S.musicOff=!S.musicOff;save();syncAudioBtns();
+  if(S.musicOff)stopMusic();else if(!$('#game').hidden){if(G.phase==='play'||G.phase==='count')music(G.mode)}else{try{ac()}catch(e){}menuMusic()}});
+addEventListener('pointerdown',()=>{if(AC)return;try{ac()}catch(e){return}if($('#game').hidden)menuMusic()},{capture:true});
+syncAudioBtns();
 
 /* ---------- questions ---------- */
 let lastKey='';
@@ -316,11 +378,11 @@ function say(x,y,t,c='#fff'){G.txt.push({x,y,t,c,l:1})}
 function hint(t,badish){const h=$('#hint');h.textContent=t;h.classList.toggle('bad',!!badish)}
 function remember(q){G.missed.push(q);if(!G.retry.some(r=>r.a===q.a&&r.b===q.b))G.retry.push({a:q.a,b:q.b})}
 function ask(q){G.q=q||nextQ();$('#qbox').textContent=`${G.q.a} × ${G.q.b} = ?`}
-function good(x,y,txt){G.score++;G.streak++;$('#sc').textContent=G.score;SND.good();burst(x,y,['#ffc928','#ffffff','#46d1c8']);
+function good(x,y,txt){G.score++;G.streak++;$('#sc').textContent=G.score;sfx('good');burst(x,y,['#ffc928','#ffffff','#46d1c8']);
   say(x,y,txt||(G.streak>=3?`+1  ${G.streak} in a row!`:'+1'),'#ffe066');hint(`Yes! ${G.q.a} × ${G.q.b} = ${G.q.ans}`)}
-function bad(x,y){G.streak=0;G.lock=.7;G.shake=.25;SND.bad();say(x,y,'Oops!','#ff8a8e');remember(G.q);hint(`Oops! ${G.q.a} × ${G.q.b} = ${G.q.ans}. Remember it!`,1)}
-function miss(){G.streak=0;SND.bad();remember(G.q);hint(`Too slow! ${G.q.a} × ${G.q.b} = ${G.q.ans}. Try again!`,1)}
-function bonus(n,x,y,t){G.score+=n;$('#sc').textContent=G.score;say(x,y,t,'#ffe066');SND.end();burst(x,y,['#ffc928','#46d1c8','#ff8fc6'],30)}
+function bad(x,y){G.streak=0;G.lock=.7;G.shake=.25;sfx('bad');say(x,y,'Oops!','#ff8a8e');remember(G.q);hint(`Oops! ${G.q.a} × ${G.q.b} = ${G.q.ans}. Remember it!`,1)}
+function miss(){G.streak=0;sfx('miss');remember(G.q);hint(`Too slow! ${G.q.a} × ${G.q.b} = ${G.q.ans}. Try again!`,1)}
+function bonus(n,x,y,t){G.score+=n;$('#sc').textContent=G.score;say(x,y,t,'#ffe066');(G.mode==='bridge'?SND.treasure:SND.end)();burst(x,y,['#ffc928','#46d1c8','#ff8fc6'],30)}
 
 /* ---------- games ---------- */
 const MODES={};
@@ -403,10 +465,10 @@ MODES.bridge=()=>{let opts=[],placed=0,hx=-1,fly=null,fall=[],cross=0,chest=0;co
   return{init(){},start(){ask();fill()},
     update(dt){const g=geo();if(hx<0)hx=g.cl*.5;
       const tx=cross?(g.cr+W)/2-10*s:placed?g.cl+(placed-.5)*g.bw:g.cl*.5;hx+=Math.sign(tx-hx)*Math.min(Math.abs(tx-hx),230*s*dt);
-      if(fly){fly.t+=dt*3;if(fly.t>=1){placed++;fly=null;SND.pop();if(placed>=N)cross=1}}
+      if(fly){fly.t+=dt*3;if(fly.t>=1){placed++;fly=null;SND.thunk();if(placed>=N)cross=1}}
       if(cross===1&&Math.abs(hx-tx)<2){cross=2;chest=1;bonus(2,(g.cr+W)/2,g.gy-40*s,'+2 Treasure!')}
       if(chest){chest+=dt;if(chest>2){chest=0;cross=0;placed=0;hx=g.cl*.5}}
-      for(const f of fall){f.vy+=1400*s*dt;f.y+=f.vy*dt;if(f.y>g.gy+g.bw*.9&&!f.d){f.d=1;burst(f.x+g.z/2,g.gy+g.bw,['#ff7a1a','#ffcf33'],12)}}
+      for(const f of fall){f.vy+=1400*s*dt;f.y+=f.vy*dt;if(f.y>g.gy+g.bw*.9&&!f.d){f.d=1;SND.sizzle();burst(f.x+g.z/2,g.gy+g.bw,['#ff7a1a','#ffcf33'],12)}}
       fall=fall.filter(f=>!f.d);for(const o of opts)o.sh=Math.max(0,o.sh-dt*3)},
     draw(){const g=geo();sky();ground(g.gy,0,0,g.cl,g.bw);ground(g.gy,0,g.cr,W,g.bw);
       const ly=g.gy+g.bw*.9;px(g.cl,ly,g.cr-g.cl,H-ly,'#ff7a1a');for(let x=g.cl;x<g.cr;x+=16*s){const w=Math.sin(G.clock*3+x*.05);px(x,ly+4*s+w*4*s,10*s,6*s,'#ffcf33')}
@@ -446,13 +508,13 @@ function startGame(t){
   G.game=MODES[mode]();show('game');fit();
   $('#over').innerHTML=`<div class="card"><h3>${def.name}</h3><p><b>${t==='mix'?'All tables from 2 to 12, mixed up!':'The '+t+' times table'} · ${def.time} seconds</b></p><p>${def.how}</p><button class="btn gold huge" id="go">Start!</button></div>`;
   $('#over').hidden=false;$('#qbox').textContent='Ready?';$('#sc').textContent='0';hint('');setBar(1);
-  $('#go').onclick=()=>{$('#over').hidden=true;G.phase='count';G.cd=3;SND.tick()};setTimeout(()=>$('#go')&&$('#go').focus(),50);
+  $('#go').onclick=()=>{$('#over').hidden=true;G.phase='count';G.cd=3;SND.tick();music(G.mode)};setTimeout(()=>$('#go')&&$('#go').focus(),50);
   cancelAnimationFrame(raf);lt=performance.now();raf=requestAnimationFrame(loop)}
 function stopLoop(){cancelAnimationFrame(raf);raf=0;if(G)G.phase='done'}
 function loop(now){const dt=Math.min(.033,(now-lt)/1000);lt=now;step(dt);render();if(raf)raf=requestAnimationFrame(loop)}
 function step(dt){G.clock+=dt;G.shake=Math.max(0,G.shake-dt);
   if(G.phase==='count'){const p=Math.ceil(G.cd);G.cd-=dt;if(G.cd>0&&Math.ceil(G.cd)!==p)SND.tick();if(G.cd<=0){G.phase='play';G.game.start()}}
-  if(G.phase==='play'){const p=Math.ceil(G.left);G.left-=dt;if(G.left<=5&&Math.ceil(G.left)!==p)SND.tick();G.lock=Math.max(0,G.lock-dt);setBar(G.left/G.def.time);if(G.left<=0){finish();return}}
+  if(G.phase==='play'){const p=Math.ceil(G.left);G.left-=dt;if(mus)mus.speed=G.left<10?1.2:1;if(G.left<=5&&Math.ceil(G.left)!==p)SND.tick();G.lock=Math.max(0,G.lock-dt);setBar(G.left/G.def.time);if(G.left<=0){finish();return}}
   if(G.phase==='play'||G.phase==='count')G.game.update(dt,G.phase==='play');
   for(const f of G.fx){f.vy+=650*s*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.l-=dt*1.4}G.fx=G.fx.filter(f=>f.l>0);
   for(const t of G.txt){t.y-=45*s*dt;t.l-=dt*.9}G.txt=G.txt.filter(t=>t.l>0)}
@@ -468,7 +530,7 @@ addEventListener('keyup',e=>{if(G.game&&G.game.key&&G.phase==='play')G.game.key(
 $('#quit').onclick=()=>{if(G.table==='mix')show('home');else openLearn(G.table)};
 
 /* ---------- results ---------- */
-function finish(){G.phase='done';SND.end();setBar(0);const k=G.table,list=S.scores[k]||[],prev=list[0];
+function finish(){G.phase='done';stopMusic();SND.end();setBar(0);const k=G.table,list=S.scores[k]||[],prev=list[0];
   const me={n:S.cur||'Player',s:G.score,d:Date.now()};list.push(me);list.sort((a,b)=>b.s-a.s||a.d-b.d);S.scores[k]=list.slice(0,5);save();
   const rec=G.score>0&&(!prev||G.score>prev.s),st=stars(k,G.score),name=k==='mix'?'Mixed challenge':'×'+k+' '+G.def.name;
   setTimeout(()=>{

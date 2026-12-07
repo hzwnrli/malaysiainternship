@@ -52,4 +52,5 @@ A times tables game for children, covering 2× to 12×, in a blocky world.
 | 2–12 | Mixed challenge | varies | A random game with all tables mixed |
 
 - Wrong answers show the correct fact, come back again later in the round, and are listed under "Practise these" at the end.
+- Music and sound: every game has its own background tune (it speeds up in the last 10 seconds) and its own sound effects: coin bumps in Block Jump, pickaxe clinks in Gem Mine, splats and boings in Jelly Defence, a rising scale as the tower grows, wood thunks and lava sizzles on the bridge, and a bell when the cart catches. A calm tune plays on the menus. Music and sounds can be turned off separately.
 - Top 5 scores with names for every table, and 1 to 3 stars.
